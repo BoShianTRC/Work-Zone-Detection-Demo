@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping Work Zones with LiDAR, Camera, and GPS</title>
+<meta name="description" content="A low-cost drive-by system that finds cones, barrels, signs, workers, and lane markings, places them on a map, and measures work zone layouts.">
+<meta property="og:title" content="Mapping Work Zones with LiDAR, Camera, and GPS">
+<meta property="og:description" content="Watch a short demo of a drive-by work zone mapping system.">
+<style>
+  :root {
+    --ink: #1f2937;
+    --muted: #5b6676;
+    --navy: #3b4a63;
+    --accent: #e8622c;
+    --bg: #ffffff;
+    --soft: #f3f5f8;
+    --line: #dde2ea;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 36px 0 8px; }
+  .eyebrow { color: var(--accent); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  h1 { color: var(--navy); font-size: clamp(1.8rem, 6vw, 2.7rem); line-height: 1.15; margin: 8px 0 12px; }
+  .lead { font-size: 1.1rem; color: var(--muted); margin: 0; }
+  section { padding: 28px 0; }
+  h2 { color: var(--navy); font-size: 1.45rem; margin: 0 0 12px; }
+  h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
+  p { margin: 0 0 12px; }
+  .video-box { background: #000; border-radius: 10px; overflow: hidden; }
+  video { display: block; width: 100%; height: auto; }
+  .caption { font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
+  .caption a { color: var(--navy); }
+  .cards { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card .step { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; border-radius: 50%; width: 26px; height: 26px; text-align: center; line-height: 26px; margin-bottom: 8px; font-size: 0.9rem; }
+  .card p { margin: 0; color: var(--muted); }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; display: block; }
+  figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+  ul.outputs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  ul.outputs li { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-weight: 600; color: var(--navy); font-size: 0.95rem; }
+  ul.plain { padding-left: 20px; margin: 0 0 12px; }
+  ul.plain li { margin-bottom: 6px; }
+  .note { border-left: 4px solid var(--accent); background: var(--soft); padding: 12px 16px; border-radius: 0 8px 8px 0; color: var(--muted); font-size: 0.95rem; }
+  .alt { background: var(--soft); }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 0.92rem; }
+  footer a { color: var(--navy); }
+  @media (min-width: 700px) {
+    .cards { grid-template-columns: repeat(3, 1fr); }
+    ul.outputs { grid-template-columns: repeat(4, 1fr); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Work zone mapping demo</div>
+    <h1>Mapping Work Zones with LiDAR, Camera, and GPS</h1>
+    <p class="lead">A low-cost, drive-by system that finds cones, barrels, signs, workers, and lane markings, places them on a map, and measures how a work zone is laid out.</p>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Watch the demo</h2>
+      <div class="video-box">
+        <video controls playsinline preload="metadata" poster="assets/demo_poster.jpg">
+          <source src="assets/demo_720p.mp4" type="video/mp4">
+          Your browser cannot play this video. <a href="assets/demo_720p.mp4">Download it instead</a>.
+        </video>
+      </div>
+      <p class="caption">The dashboard shows the camera view, the LiDAR view, and a map while the vehicle drives through a work zone. Tap play to watch. <a href="assets/demo_1080p.mp4">Full HD version (21 MB)</a></p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>Why this matters</h2>
+      <p>Checking work zones by hand puts inspectors close to fast traffic, is slow to repeat across a road network, and depends on each inspector's judgment. Commercial mobile mapping systems can cost over $100,000 and need specialized operators and heavy post-processing.</p>
+      <p>This project explores a lighter alternative: a vehicle-mounted system that records a work zone as it drives past, so the layout can be mapped and measured afterward or while driving.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="step">1</div>
+          <h3>LiDAR finds objects</h3>
+          <p>A LiDAR sensor scans the roadside in 3D. Points that group together become candidate objects, with a size and position.</p>
+        </div>
+        <div class="card">
+          <div class="step">2</div>
+          <h3>The camera recognizes them</h3>
+          <p>A vision model identifies what each object is, such as a cone, barrel, sign, or worker. Text on signs can be read automatically.</p>
+        </div>
+        <div class="card">
+          <div class="step">3</div>
+          <h3>GPS puts them on the map</h3>
+          <p>Each confirmed object gets map coordinates, so the work zone can be drawn and measured.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>What it produces</h2>
+      <ul class="outputs">
+        <li>Taper length</li>
+        <li>Taper spacing</li>
+        <li>Taper coordinates</li>
+        <li>Sign spacing</li>
+        <li>Sign coordinates</li>
+        <li>Sign information</li>
+        <li>Lane markers</li>
+        <li>Map of all objects</li>
+      </ul>
+      <p style="margin-top:14px">These measurements can be compared with guidance in the Manual on Uniform Traffic Control Devices (MUTCD), such as minimum taper length and advance warning sign spacing.</p>
+      <figure style="margin-top:18px">
+        <img src="assets/pipeline_overview.png" alt="Left: a camera view of orange cones along a highway lane. Right: a map with green pins marking each detected cone, with a list of outputs: taper length, spacing, coordinates, sign information, and lane markers." loading="lazy">
+        <figcaption>From a camera view of the road to a map of detected cones and the measurements built from them.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Runs on modest hardware</h2>
+      <div class="two">
+        <ul class="plain">
+          <li><strong>LiDAR:</strong> RoboSense M1, 10 Hz</li>
+          <li><strong>Camera:</strong> Logitech C930e webcam, 10 Hz</li>
+          <li><strong>GNSS:</strong> u-blox, 25 Hz</li>
+        </ul>
+        <ul class="plain">
+          <li><strong>Computer:</strong> NVIDIA Jetson AGX Orin</li>
+          <li><strong>Software:</strong> ROS 2 for sensor synchronization</li>
+          <li><strong>Vision speed:</strong> roughly 10&ndash;20 ms per camera frame</li>
+        </ul>
+      </div>
+      <p>The system was first demonstrated on US-33, including an on-ramp merge taper and a divided-highway merge taper, and was presented at an ITS Midwest webinar.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>What we are working on now</h2>
+      <p>The system keeps evolving beyond the version shown at the webinar. Current work, which is still being tested, includes:</p>
+      <ul class="plain">
+        <li><strong>Learning from examples.</strong> Instead of relying only on hand-tuned size rules, models learn what cones, barrels, workers, and signs look like in LiDAR data. Camera detections provide the training labels, and a smaller set of human-checked examples is used to test the results.</li>
+        <li><strong>Camera-first localization.</strong> Starting from what the camera sees and searching the LiDAR data only in that direction, to reduce computing and roadside false detections.</li>
+        <li><strong>Tracking moving workers.</strong> Workers move, unlike cones, so they are followed over time rather than mapped as fixed points.</li>
+        <li><strong>Testing newer vision models.</strong> Comparing newer, more flexible detectors against the current one on recorded drives.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="note">This is a research prototype. Its measurements are meant to support engineering review and are not a certification of MUTCD compliance. Results depend on sensor alignment, GPS quality, and how well objects are detected.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Bo-Shian Chen</strong><br>Research Engineer, Applied Research<br>Transportation Research Center Inc.</p>
+    <p>Questions or interested in collaborating? <a href="mailto:chenb@trcpg.com">chenb@trcpg.com</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
